@@ -1,7 +1,7 @@
 # Add a scenario
 
 A scenario is a JSON manifest with block response files. A scenario using the
-existing [RPC surface](../README.md#http-surface) can be added as data files.
+existing [RPC surface](usage.md#http-surface) can be added as data files.
 
 ## Start with two stages
 
