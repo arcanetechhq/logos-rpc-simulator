@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "bedrock_commit": "db43fdf417706816338b661916cb9a30507259bf",
+  "chain_id": "sim-rpc-recovery",
+  "anchor_height": 10,
+  "blocks": {
+    "C": {
+      "parent": null,
+      "body": "reorg-v1/blocks/c.json"
+    }
+  },
+  "stages": [
+    {
+      "id": "healthy",
+      "tip": "C",
+      "lib": "C",
+      "stored": [
+        "C"
+      ]
+    },
+    {
+      "id": "unavailable",
+      "tip": "C",
+      "lib": "C",
+      "stored": [
+        "C"
+      ],
+      "faults": {
+        "GET /cryptarchia/info": {
+          "status": 500,
+          "body": {
+            "code": 500,
+            "message": "Internal server error"
+          }
+        }
+      }
+    },
+    {
+      "id": "recovered",
+      "tip": "C",
+      "lib": "C",
+      "stored": [
+        "C"
+      ]
+    }
+  ]
+}

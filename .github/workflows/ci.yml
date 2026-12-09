@@ -1,0 +1,24 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.88 --profile minimal --component rustfmt --component clippy
+      - run: cargo +1.88 fmt --check
+      - run: cargo +1.88 clippy --locked --all-targets -- -D warnings
+      - run: cargo +1.88 test --locked
+      - run: cargo +1.88 build --locked
+      - name: Validate bundled scenarios
+        run: |
+          for scenario in scenarios/*.json; do
+            target/debug/logos-rpc-simulator validate "$scenario"
+          done

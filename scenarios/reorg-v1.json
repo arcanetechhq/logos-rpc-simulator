@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "bedrock_commit": "db43fdf417706816338b661916cb9a30507259bf",
+  "chain_id": "sim-reorg",
+  "anchor_height": 10,
+  "blocks": {
+    "C": {
+      "parent": null,
+      "body": "reorg-v1/blocks/c.json"
+    },
+    "A": {
+      "parent": "C",
+      "body": "reorg-v1/blocks/a.json",
+      "record_op": [
+        0,
+        0
+      ]
+    },
+    "B1": {
+      "parent": "C",
+      "body": "reorg-v1/blocks/b1.json",
+      "record_op": [
+        0,
+        0
+      ]
+    },
+    "B2": {
+      "parent": "B1",
+      "body": "reorg-v1/blocks/b2.json"
+    },
+    "B3": {
+      "parent": "B2",
+      "body": "reorg-v1/blocks/b3.json"
+    }
+  },
+  "stages": [
+    {
+      "id": "baseline",
+      "tip": "C",
+      "lib": "C",
+      "stored": [
+        "C"
+      ],
+      "expect": {
+        "A": "absent",
+        "B1": "absent"
+      }
+    },
+    {
+      "id": "provisional",
+      "tip": "A",
+      "lib": "C",
+      "stored": [
+        "C",
+        "A"
+      ],
+      "expect": {
+        "A": "provisional",
+        "B1": "absent"
+      }
+    },
+    {
+      "id": "reorg",
+      "tip": "B2",
+      "lib": "C",
+      "stored": [
+        "C",
+        "A",
+        "B1",
+        "B2"
+      ],
+      "expect": {
+        "A": "absent",
+        "B1": "provisional"
+      }
+    },
+    {
+      "id": "finalized",
+      "tip": "B3",
+      "lib": "B1",
+      "stored": [
+        "C",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "expect": {
+        "A": "absent",
+        "B1": "finalized"
+      }
+    }
+  ]
+}
