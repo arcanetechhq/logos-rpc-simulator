@@ -1,0 +1,30 @@
+name: New scenario
+description: Request or propose a reproducible Bedrock history or failure case.
+title: "[Scenario] "
+body:
+  - type: textarea
+    id: client
+    attributes:
+      label: Client and RPC calls
+      description: Describe the application under test, the Bedrock profile and the required routes.
+    validations:
+      required: true
+  - type: textarea
+    id: stages
+    attributes:
+      label: Scenario stages
+      description: List the stages in order. Include changes to the tip, LIB, stored blocks or fault responses.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Expected application behavior
+      description: Describe the output or state that a test can observe at each stage.
+    validations:
+      required: true
+  - type: textarea
+    id: fixtures
+    attributes:
+      label: Sample data
+      description: Link to any fixtures or a minimal manifest that can be shared publicly.

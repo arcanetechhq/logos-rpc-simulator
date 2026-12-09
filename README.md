@@ -5,7 +5,53 @@ or bridge test. Point the client's normal Bedrock URL setting at the simulator.
 The sim listens on `127.0.0.1:8787` by default and starts at the first stage of
 the selected scenario.
 
-## Run locally
+[CI runs](https://github.com/arcanetechhq/logos-rpc-simulator/actions/workflows/ci.yml) ·
+[Downloads](https://github.com/arcanetechhq/logos-rpc-simulator/releases/latest) ·
+[Add a scenario](docs/scenarios.md) ·
+[Contribute](CONTRIBUTING.md)
+
+## Run the reorg demo
+
+From a fresh checkout with Rust 1.88+ and Node.js 20+:
+
+```sh
+cargo build --locked && node examples/reorg-demo.mjs
+```
+
+The demo starts the simulator on a free port and a separate reference indexer
+against that URL. It checks the index after each stage. The old record is
+rolled back while the old block is still readable by ID. The competing record
+finalizes once and stays unchanged on repeated reads.
+
+![Terminal recording showing rollback, the retained old block, and finalization](docs/assets/reorg-demo.gif)
+
+[Raw terminal recording](docs/assets/reorg-demo.cast) ·
+[Reference indexer](examples/reorg-indexer.mjs) ·
+[CI workflow](.github/workflows/ci.yml)
+
+CI uploads `reorg-report.json` with the simulator and Bedrock versions,
+scenario hash, each observed index snapshot, and RPC diagnostics. Set
+`LOGOS_REORG_REPORT` to save the same report locally.
+
+## Install a release
+
+Download the matching archive and `SHA256SUMS` from
+[Releases](https://github.com/arcanetechhq/logos-rpc-simulator/releases/latest).
+The published builds target Linux x86-64 and macOS arm64. Set `archive` to
+the file you downloaded. For example, on Linux x86-64:
+
+```sh
+archive=logos-rpc-simulator-v0.1.0-linux-x86_64.tar.gz
+awk -v asset="$archive" '$2 == asset' SHA256SUMS | shasum -a 256 -c -
+tar -xzf "$archive"
+cd "${archive%.tar.gz}"
+./logos-rpc-simulator serve scenarios/reorg-v1.json
+```
+
+Use `node examples/reorg-demo.mjs ./logos-rpc-simulator` to run the full demo
+with the packaged binary and scenarios.
+
+## Run the API manually
 
 Requires Rust 1.88 or later.
 

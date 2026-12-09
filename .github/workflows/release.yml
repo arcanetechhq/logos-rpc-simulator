@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: linux-x86_64
+          - runner: macos-15
+            platform: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: rustup toolchain install 1.88 --profile minimal
+      - run: cargo +1.88 test --locked
+      - run: cargo +1.88 build --locked --release
+      - name: Package binary, scenarios, and example
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          binary=target/release/logos-rpc-simulator
+          test "$("$binary" --version)" = "logos-rpc-simulator ${GITHUB_REF_NAME#v}"
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
+          package="logos-rpc-simulator-$GITHUB_REF_NAME-$PLATFORM"
+          staging=$(mktemp -d)
+          mkdir -p "dist" "$staging/$package"
+          cp -R "$binary" scenarios examples docs fixtures README.md CONTRIBUTING.md LICENSE-* "$staging/$package/"
+          COPYFILE_DISABLE=1 tar -czf "dist/$package.tar.gz" -C "$staging" "$package"
+          unpacked=$(mktemp -d)
+          tar -xzf "dist/$package.tar.gz" -C "$unpacked"
+          cd "$unpacked/$package"
+          for scenario in scenarios/*.json; do
+            ./logos-rpc-simulator validate "$scenario"
+          done
+          node examples/reorg-demo.mjs ./logos-rpc-simulator
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.platform }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          linux="logos-rpc-simulator-$GITHUB_REF_NAME-linux-x86_64.tar.gz"
+          macos="logos-rpc-simulator-$GITHUB_REF_NAME-macos-arm64.tar.gz"
+          (cd dist && sha256sum "$linux" "$macos" > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "docs/releases/$GITHUB_REF_NAME.md" \
+            "dist/$linux" "dist/$macos" dist/SHA256SUMS

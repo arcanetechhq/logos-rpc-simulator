@@ -1,0 +1,39 @@
+name: Bedrock behavior mismatch
+description: Report an HTTP behavior that differs from a pinned Logos node.
+title: "[RPC] "
+body:
+  - type: input
+    id: simulator
+    attributes:
+      label: Simulator version
+      description: Paste the output of logos-rpc-simulator --version, or give the Git commit.
+    validations:
+      required: true
+  - type: input
+    id: bedrock
+    attributes:
+      label: Bedrock version and commit
+      description: Use the recorded build information from GET /version.
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: Request and reproduction
+      description: Give the HTTP method, path, query, scenario and stage. Include a minimal command that reproduces it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Captured Bedrock response
+      description: Include status, Content-Type and the relevant response body.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Simulator response
+      description: Include status, Content-Type and the relevant response body.
+    validations:
+      required: true

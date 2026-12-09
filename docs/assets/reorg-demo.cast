@@ -1,0 +1,10 @@
+{"version":2,"width":80,"height":24,"timestamp":1796801198,"title":"Logos RPC Simulator: reorg demo"}
+[0.013595, "o", "\u001b[1;36m$\u001b[0m cargo build --locked && node examples/reorg-demo.mjs\r\n"]
+[2.46442, "o", "baseline      No indexed records\r\n"]
+[3.12764, "o", "provisional   Indexed old-branch above LIB\r\n"]
+[3.784807, "o", "reorg         Rolled back old-branch (block by ID still HTTP 200)\r\n"]
+[4.449825, "o", "              Indexed new-branch above LIB\r\n"]
+[5.107538, "o", "finalized     One finalized new-branch record after repeated reads\r\n"]
+[5.765808, "o", "              Pruned old block returns HTTP 404\r\n"]
+[6.423456, "o", "\u001b[1;32mPASS          Index and record counts match the accepted history\u001b[0m\r\n"]
+[6.424152, "x", "0"]
